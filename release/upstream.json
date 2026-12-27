@@ -1,0 +1,13 @@
+{
+  "vise_core.dll": "f4a7cef12fe1a80e9cb891ea060601c2d2c4e4107c10557b3222b7dc42fcf3bc",
+  "ViceHook.dll": "20e3d4a7dec9e66d290cbb03af425465450254021fc3425b027c4b70fdf9aba2",
+  "plugins/vise-luau.asi": "6a125a8ffd8bd8bfa1b24f41e521612650f3b0a6c1a2f8b49a81e060d646cd15",
+  "plugins/vise-menu.asi": "65560fbbc733587d98c88701bdd7c3a1250cf12828f9b8e5e9e30750e93e5225",
+  "plugins/vise-mnk.asi": "484b10499fa4a7185bc9b5c9144a0c9f046cdaa02c08e44031f3d24b6664943f",
+  "plugins/vise-textures.asi": "fcda8de7f4cbe4765d4da003d0c93c3cb77abd48e96d9f24b1eb333379e1a52c",
+  "plugins/vise-vfs.asi": "bfec0e0a486202b1ba3463802b0401380c454a34d46c98212b424c7f71e91923",
+  "xinput1_4.dll": "1468947b34a42fd3cc6faffa6bb70bbd2c3ade378710e23cc8c4cfed31864873",
+  "vise-bundle.json": "84fef195e22129f23a283ad576c0342585b5bdc65ff6a463dcf5c668d058ae69",
+  "profiles/1.0.2.1.json": "4f13109f83f8010214a173d26952297ba84e72fde2ea01d2e1ecb859873f2be4",
+  "profiles/natives.1.0.2.1.json": "2ae5631f14f1c71ba3309ec6371226841128af288c10c6068c3819b2e24e15fd"
+}

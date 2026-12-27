@@ -15,7 +15,7 @@ To check one file in PowerShell, run
 
 Use `scripts/name.luau`, `scripts/lib/name.luau` and `plugins/name.asi` for local entries. Use ASCII letters, digits, dots, underscores and hyphens. Avoid duplicate names, even with different capitalization. Grove generates pins for the bundled modules during the build. It hashes the plugins before linking the core, then hashes the core before linking the adapter. Keep all eight files together.
 
-The name `scripts/viral.luau` has a special [memory permission](../SECURITY.md). Leave it out unless you have reviewed that exact script and its libraries. The example grants no such permission.
+The public player removes the Luau memory API and typed interface call. Scripts that rely on those APIs will not work even when pinned. See [security limits](../SECURITY.md).
 
 ```powershell
 pwsh -NoProfile -File ./Build.ps1 -Name player -Python (Get-Command python.exe).Source

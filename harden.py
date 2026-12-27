@@ -148,6 +148,7 @@ bool build_local_user_pipe_sd(LocalPipeSecurityDescriptor& out,''')],
 "plugins/vise-menu/src/menu_settings.hpp":[(1490,1490,"control_pipe_enabled","                parsed.ui.control_pipe_enabled = false;")],
 "plugins/vise-menu/src/trainer.cpp":[(9859,9890,"MenuSettings cfg",""),(20593,20600,'section("UPDATES")',"")],
 "plugins/luau/src/plugin.cpp":[
+    (2912,2914,"native_interface_call",""),
     (1,1,"vise.hpp",'''#include <vise.hpp>
 #define GROVE_SCRIPT 1
 #include "grove_gate.hpp"'''),
@@ -166,16 +167,9 @@ bool build_local_user_pipe_sd(LocalPipeSecurityDescriptor& out,''')],
     return false;
 }'''),
     (3836,3837,"native_interface_call",""),
-    (4134,4137,"memory_read",'''    if (script(vm).identity_ == "@viral.luau") {
-        lua_pushcfunction(vm, memory_read, "vise.memory.read");
-        lua_setfield(vm, -2, "read");
-    }'''),
-    (7317,7319,"max_memory_read_bytes",'''    if (script(vm).identity_ != "@viral.luau" || !(size >= 8.0 && size <= 1024.0) ||
-        std::fmod(size, 8.0) != 0.0) {
-        luaL_argerror(vm, 2, "Grove restricts Viral to bounded game arrays");'''),
-    (11404,11404,"same file under",'''    if (!grove::script_allowed(chunk_name, source) ||
-        (self.identity_ == "@viral.luau" && !chunk_name.starts_with("@lib/viral_")) ||
-        (self.identity_ != "@viral.luau" && chunk_name.starts_with("@lib/viral_"))) {
+    (4133,4139,"lua_createtable",""),
+    (7242,7343,"native_interface_call",""),
+    (11404,11404,"same file under",'''    if (!grove::script_allowed(chunk_name, source)) {
         luaL_errorL(vm, "Grove rejected an unapproved library: %s", module_key.c_str());
     }'''),
     (19614,19686,"VISE_LUAU_DEV_EVAL",'''VISE_LUAU_DEV_EVAL(const char*, size_t, uint32_t, char*, size_t, size_t*)

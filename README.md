@@ -1,16 +1,22 @@
 <img src="assets/grove.svg" alt="Grove" width="252">
 
-**A Windows x64 build of [VISE 1.1.0](https://github.com/letilav0/VISE) for iFruit Play.** Grove keeps the original filenames and checks plugins and scripts against a list you compile into the player.
+**A Windows x64 build of [VISE 1.1.0](https://github.com/letilav0/VISE) for iFruit Play.** Grove keeps the original filenames and checks plugins and scripts against hashes compiled into the player.
+
+**[Download Grove 1.0.0 for Windows x64](https://github.com/thehillbeyondthisone/Grove/releases/download/v1.0.0/Grove-1.0.0-windows-x64.zip)** · [Verify the ZIP](release/SHA256SUMS.txt) · [Install and restore](docs/install.md)
+
+Requires an existing original Windows VISE 1.1.0 installation. Extract the ZIP outside the game, run **Grove Setup.exe** and choose the folder containing **Launcher.exe**. Run Setup again to restore. No compiler, Python or administrator access is needed in a writable game folder.
+
+**Mod compatibility** — The download allows the bundled plugins and one optional example script. Other VISE plugins and Luau scripts will be blocked. Keep your custom build if you use a different policy. Setup is unsigned and refuses to overwrite a custom runtime.
 
 [Build](#build) · [Choose mods](docs/policy.md) · [Install and roll back](docs/install.md) · [Security limits](SECURITY.md)
 
 ## What changes
 
 - The loader checks the names and SHA-256 hashes of the core and approved plugins. Luau checks source bytes before compilation, including imports and reloads.
-- The player disables the developer server, remote evaluation, menu control pipe, package discovery and built-in update checker.
+- The player removes the Luau memory and typed interface calls. It disables the developer server, remote evaluation, menu control pipe, package discovery and built-in update checker.
 - The overlay supports 21 live canvases with a combined 68 MiB budget for their RGBA staging data. This fixes a display loss when a mod needs 19 artwork sheets plus two scene layers.
 
-**Source only.** The included policy allows the bundled modules and one [example script](examples/hello.luau). You can build and test without a game. For an existing mod setup, [review your files and build a local policy](docs/policy.md) before installing.
+You can build and test without a game. To allow additional mods, [review your files and build a local policy](docs/policy.md).
 
 ## Build
 
@@ -48,7 +54,7 @@ The player test checks accepted and rejected files with the example policy. The 
 | Runtime | `xinput1_4.dll`, `vise_core.dll`, `ViceHook.dll` |
 | Plugins | `vise-luau.asi`, `vise-menu.asi`, `vise-mnk.asi`, `vise-textures.asi`, `vise-vfs.asi` |
 
-The 21-canvas change was tested in a custom build with Grand Katamari 0.14.9. A phone launch reached gameplay, earned a star and ran for over five minutes without the previous display loss. This was one configuration. A different policy or toolchain produces a different build.
+The 21-canvas change was tested in a separate custom build with Grand Katamari 0.14.9. The public download does not include that policy. See the [release checks](release/VERIFY.md) for the exact scope of testing.
 
 ## Credits
 
