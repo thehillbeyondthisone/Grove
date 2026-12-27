@@ -1,0 +1,79 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Verify pinned inputs
+        run: |
+          python -B -E -s test_policy.py
+          if ($LASTEXITCODE) { throw "Policy tests failed" }
+          ./Fetch.ps1
+      - name: Build and compare exports
+        run: ./Build.ps1 -Name player -Jobs 4
+      - name: Test the runtime and overlay
+        run: |
+          python -B -E -s test_player.py
+          if ($LASTEXITCODE) { throw "Player tests failed" }
+          ./Canvas.ps1
+      - name: Exercise installation and recovery
+        run: |
+          python -B -E -s release.py
+          if ($LASTEXITCODE) { throw "Packaging tests failed" }
+          $zip = @(Get-ChildItem -Path 'local/release-*/Grove-*-windows-x64.zip')
+          if ($zip.Count -ne 1) { throw "Expected exactly one ZIP" }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $zip[0].Name -cne "Grove-$($env:GITHUB_REF_NAME.Substring(1))-windows-x64.zip") { throw "Tag mismatch" }
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item -LiteralPath $zip[0].FullName,(Join-Path $zip[0].DirectoryName 'SHA256SUMS.txt') -Destination dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: grove-windows-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  attest:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: grove-windows-x64
+      - run: sha256sum --check --strict SHA256SUMS.txt
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: 'Grove-*-windows-x64.zip'
+      - name: Verify the signed ZIP provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            gh attestation verify Grove-*-windows-x64.zip --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/windows.yml" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners && exit 0
+            sleep 6
+          done
+          exit 1

@@ -1,6 +1,6 @@
 """Deterministic, Windows-only player overlay for the tree verified by Build.ps1."""
 from pathlib import Path
-import json, re, sys
+import hashlib, json, re, sys
 from prepare import ROOT, LOCAL, EVIDENCE, digest
 from compare import BINS, fingerprint
 
@@ -223,11 +223,15 @@ def core():
     table("core",{"vise_core.dll":digest(output("vise_core.dll"))})
 def manifest():
     units={}
+    reference=json.loads((ROOT/"release/reference-exports.json").read_bytes())
     for name in NAMES:
         f=output(name)
-        old=fingerprint((LOCAL/"win64"/BINS[name]/name).read_bytes())
         cur=fingerprint(f.read_bytes())
-        if old["exports"]!=cur["exports"]: raise ValueError("Export change: "+name)
+        exports=json.dumps(cur["exports"],separators=(",",":")).encode()
+        if hashlib.sha256(exports).hexdigest()!=reference[name]: raise ValueError("Export change: "+name)
+        baseline=LOCAL/"win64"/BINS[name]/name
+        if baseline.exists() and fingerprint(baseline.read_bytes())["exports"]!=cur["exports"]:
+            raise ValueError("Local reference differs: "+name)
         imports={**cur["imports"],**cur["delay_imports"]}
         if not cur["cfg"] or any(re.match(r"(ws2_32|winhttp|wininet|urlmon)\.",lib,re.I) or any("CreateNamedPipe" in fn for fn in symbols) for lib,symbols in imports.items()):
             raise ValueError("Unexpected imports or missing CFG in "+name)
