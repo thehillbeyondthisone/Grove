@@ -1,26 +1,33 @@
-# Choose mods
+# Approve a mod
 
-Grove compiles its policy into the player. Adding a file to a mods folder does not grant it permission. A hash records the bytes you chose, so review the code and its origin first.
+Close the game, launcher and mod manager. Install Grove 1.1 first, then place files from a source you trust in these folders inside iFruit Play.
 
-1. Start with the default build and run its tests.
-2. Use [examples/policy.json](../examples/policy.json) as the format for `player-pins.json` at the project root. Git ignores this local file.
-3. For each approved file, enter its exact path relative to `bin` with forward slashes and its lowercase SHA-256. Include imported libraries. Keep at least one script entry. You can keep the harmless example entry without installing its script.
-4. Rebuild the player after any change. Scan the output and test your mods on a copy.
+| File | Location |
+| --- | --- |
+| Native VISE plugin | `bin/plugins/Name.asi` |
+| Luau script | `bin/scripts/Name.luau` |
+| Imported Luau library | `bin/scripts/lib/Name.luau` |
 
-To check one file in PowerShell, run
+1. Open **Grove Mods.exe** from the extracted download. Choose the iFruit Play folder containing **Launcher.exe**.
+2. Select a row to inspect its SHA-256. Check each file you trust, including the libraries the script uses.
+3. Click **Approve checked** and confirm. Start the game normally.
 
-```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath ./examples/hello.luau).Hash.ToLowerInvariant()
-```
+A checkbox selects a file for the next action. The **Status** column shows its current approval.
 
-Use `scripts/name.luau`, `scripts/lib/name.luau` and `plugins/name.asi` for local entries. Use ASCII letters, digits, dots, underscores and hyphens. Avoid duplicate names, even with different capitalization. Grove generates pins for the bundled modules during the build. It hashes the plugins before linking the core, then hashes the core before linking the adapter. Keep all eight files together.
+| Status | What to do |
+| --- | --- |
+| Blocked | Review before approving. |
+| Approved | The file matches the recorded hash. |
+| Changed | Review the update. The previous approval does not cover the new bytes. |
+| Missing | Revoke the old approval if the file is no longer needed. |
+| Unavailable | Check access and avoid links or junctions. |
 
-The public player removes the Luau memory API and typed interface call. Scripts that rely on those APIs will not work even when pinned. See [security limits](../SECURITY.md).
+**Revoke checked** removes the selected decisions and leaves files on disk. **Refresh** rescans the folders. Review changes with the game closed. A running mod cannot be unloaded by changing an approval.
 
-```powershell
-pwsh -NoProfile -File ./Build.ps1 -Name player -Python (Get-Command python.exe).Source
-pwsh -NoProfile -File ./Canvas.ps1
-python -B -E -s ./bundle.py
-```
+## What the tool covers
 
-The default script test expects the example policy. It makes no claims about your local scripts. To run it again, move your private policy out of the project, rebuild and repeat the default checks.
+Use filenames up to 200 characters with ASCII letters, digits, hyphens, underscores, spaces and dots. Use lowercase extensions. Start with a letter, digit, hyphen or underscore and avoid consecutive dots. Keep files directly in the folders shown above. Do not rename a library without updating its imports.
+
+The bundled modules and example script have built-in hashes and stay out of the list. Local approvals cannot replace them. Only the current Windows user and installation folder are covered. Moving the game requires a new review. Setup clears your decisions for that path on installation and rollback.
+
+Approval does not change the mod manager's enable switches or hash checks. It does not cover other loaders, runner DLLs or transitive dependencies. Scripts that depend on raw memory reads or typed interface calls remain incompatible. See [security limits](../SECURITY.md).
