@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="104" viewBox="0 0 400 104" role="img" aria-labelledby="title">
+  <title id="title">Grove</title>
+  <rect width="400" height="104" rx="22" fill="#103c31"/>
+  <path d="M20 78 39 35 58 78Z" fill="#54ad83"/>
+  <path d="M60 78 79 35 98 78Z" fill="#92ce85"/>
+  <path d="M34 78 59 19 84 78Z" fill="#d1f498"/>
+  <path d="M58 78 59 48 64 78Z" fill="#103c31"/>
+  <text x="118" y="77" font-family="Verdana,DejaVu Sans,sans-serif" font-weight="bold" letter-spacing="-3" font-size="70" fill="#f8fff4">Grove</text>
+</svg>

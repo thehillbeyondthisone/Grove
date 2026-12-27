@@ -1,0 +1,41 @@
+{
+  "version": "1.1.0",
+  "commit": "e447e6cd609ea392f3ad6ba88ffd07c0f780cb84",
+  "tree": "31255555a0b5f45854e1d6c0b714394c2f342ede",
+  "build": "https://github.com/letilav0/VISE/actions/runs/52029307203",
+  "windows_zip_sha256": "332fa77015bf4265c0bed805743c5cc403760ab1f9b37d01b5d8a366fb8755df",
+  "inputs": [
+    {
+      "file": "vise.tar.gz",
+      "url": "https://codeload.github.com/letilav0/VISE/tar.gz/e447e6cd609ea392f3ad6ba88ffd07c0f780cb84",
+      "sha256": "462875a4d4bae64ad47c8aac062b2cfdc0d943843020aa54d10c47bd496d5cc7",
+      "dest": "source"
+    },
+    {
+      "file": "luau.tar.gz",
+      "url": "https://codeload.github.com/luau-lang/luau/tar.gz/3d91c9d5c280c95bfc4be63aac46012cf861d394",
+      "sha256": "4d88a27f5811761fced8ac81b5191dbeef2803b07127fc866272fb53f1c2ec90",
+      "dest": "luau"
+    },
+    {
+      "file": "imgui.zip",
+      "url": "https://codeload.github.com/ocornut/imgui/zip/refs/tags/v1.91.6",
+      "sha256": "549963a124817c03514ceb9d3f49d4a5a4c10bdc747fdc62d3797b9b2030135f",
+      "dest": "imgui"
+    },
+    {
+      "file": "cmake.whl",
+      "url": "https://files.pythonhosted.org/packages/18/58/909d6d99acb4e0886d0f660cf4e0fb26f586590e370b2e4ce7a10d06b145/cmake-3.31.6-py3-none-win_amd64.whl",
+      "sha256": "bbaed969cef3c427f4f17591feb28db4ae595e3a4bbd45cb35522cee14df6a32",
+      "dest": "tools"
+    },
+    {
+      "file": "sdk.nupkg",
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.windows.sdk.cpp/10.0.22621.3233/microsoft.windows.sdk.cpp.10.0.22621.3233.nupkg",
+      "sha256": "e4efe1768ea61f4f999dbef61b09895320629f975f9ceed8290a9633e0c31623",
+      "catalog": "https://api.nuget.org/v3/catalog0/data/2024.02.29.19.28.00/microsoft.windows.sdk.cpp.10.0.22621.3233.json",
+      "sha512_base64": "UDjLGbsVZtERzmjKIRPVH+J8OBBONNflL9iezl0cjygFiNWXw8j3elIweKFp+cL4YoaaDMglzltD9on4R/6uiw==",
+      "dest": "winrt"
+    }
+  ]
+}

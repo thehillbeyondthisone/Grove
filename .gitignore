@@ -1,0 +1,15 @@
+/local/
+/evidence/
+/player-pins.json
+__pycache__/
+*.py[cod]
+*.dll
+*.exe
+*.asi
+*.pdb
+*.zip
+*.log
+*.sav
+.vs/
+.vscode/
+.env*
