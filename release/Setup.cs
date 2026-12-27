@@ -8,10 +8,10 @@ using System.Threading;
 
 [assembly: AssemblyTitle("Grove Setup")]
 [assembly: AssemblyProduct("Grove")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 internal sealed class Setup {
-    const string Title = "Grove 1.0.0";
+    const string Title = "Grove 1.1.0";
     const string Luau = "plugins/vise-luau.asi";
     const string Missing = "luau-absent.txt";
     readonly string bin, backup, payload;
@@ -21,7 +21,7 @@ internal sealed class Setup {
         if (root.StartsWith(@"\\") || new DriveInfo(Path.GetPathRoot(root)).DriveType != DriveType.Fixed)
             throw new IOException("Select an installation on a local fixed drive.");
         bin = Path.Combine(root, "bin");
-        backup = Path.Combine(root, "Grove Backup 1.0.0");
+        backup = Path.Combine(root, "Grove Backup 1.1.0");
         payload = Path.Combine(package, "payload");
         if (!File.Exists(Path.Combine(root, "Launcher.exe")) || !Directory.Exists(Path.Combine(bin,"plugins")))
             throw new IOException("Choose the iFruit Play folder containing Launcher.exe and bin.");
@@ -30,7 +30,7 @@ internal sealed class Setup {
     }
 
     // All relative names come from the compiled table. Reject junctions and links.
-    static void Safe(string path) {
+    internal static void Safe(string path) {
         for (string p = Path.GetFullPath(path); p != null; p = Path.GetDirectoryName(p)) {
             try {
                 if ((File.GetAttributes(p) & FileAttributes.ReparsePoint) != 0)
@@ -39,7 +39,7 @@ internal sealed class Setup {
         }
     }
 
-    static string Hash(string file) {
+    internal static string Hash(string file) {
         Safe(file);
         if (Directory.Exists(file)) throw new IOException("Expected a file at " + file);
         if (!File.Exists(file)) return null;
@@ -53,7 +53,7 @@ internal sealed class Setup {
             throw new IOException("Missing or changed file. Check " + file);
     }
 
-    static void Closed() {
+    internal static void Closed() {
         foreach (string name in new[]{"Launcher","larp","vodka","vodka-launcher","game_scarlett_master","iFruit Mods"})
             if (Process.GetProcessesByName(name).Length != 0)
                 throw new IOException("Close iFruit Play, the game and the mod manager first.");
@@ -66,6 +66,12 @@ internal sealed class Setup {
             return null;
         }
         return row[1];
+    }
+
+    internal void Installed() {
+        Closed();
+        foreach (var row in Pins.Host) Verify(Path.Combine(bin,row[0]), row[1]);
+        foreach (var row in Pins.Files) Verify(Path.Combine(bin,row[0]), row[2]);
     }
 
     void Snapshot() {
@@ -134,8 +140,10 @@ internal sealed class Setup {
         Check(install);
         if (install) {
             Snapshot();
+            new Decisions(Path.GetDirectoryName(bin)).Clear();
             Check(true);
         }
+        if (!install) new Decisions(Path.GetDirectoryName(bin)).Clear();
         try { Switch(install); }
         catch (Exception error) {
             if (!install) throw;
@@ -152,7 +160,7 @@ internal sealed class Setup {
         Application.EnableVisualStyles();
         try {
             bool created;
-            using (var guard = new Mutex(true, @"Local\GroveSetup100", out created))
+            using (var guard = new Mutex(true, @"Local\GroveSetup110", out created))
             using (var folder = new FolderBrowserDialog()) {
                 if (!created) throw new IOException("Grove Setup is already running.");
                 folder.Description = "Choose your iFruit Play folder containing Launcher.exe and bin.";
@@ -166,12 +174,12 @@ internal sealed class Setup {
                         Hash(Path.Combine(setup.bin, row[0])) == setup.Original(row));
                 }
                 string prompt = install ?
-                    "Install Grove and keep a verified backup?\n\nOnly bundled plugins and the example script are approved. Other VISE plugins and Luau scripts will be blocked." :
-                    "Restore the original VISE files from the verified backup?";
+                    "Install Grove and keep a verified backup?\n\nOpen Grove Mods after installation to approve your plugins and Luau scripts. Other mods are blocked by default." :
+                    "Restore the original VISE files and clear your Grove mod approvals for this folder?";
                 if (MessageBox.Show(prompt + "\n\n" + folder.SelectedPath, Title,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
                 setup.Run(install);
-                MessageBox.Show((install ? "Grove installed. Run Setup again to restore." : "Original files restored.") +
+                MessageBox.Show((install ? "Grove installed. Open Grove Mods to approve mods. Run Setup again to restore." : "Original files restored.") +
                     "\n\nBackup\n" + setup.backup, Title);
             }
         } catch (Exception e) { MessageBox.Show(e.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning); }

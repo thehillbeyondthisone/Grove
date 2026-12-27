@@ -14,6 +14,7 @@
 #include <string_view>
 #include <vector>
 #pragma comment(lib, "bcrypt.lib")
+#pragma comment(lib, "advapi32.lib")
 
 namespace grove {
 struct Pin { std::string_view name; std::string_view sha; };
@@ -47,6 +48,40 @@ public:
     }
 };
 
+#ifndef GROVE_ADAPTER
+// Per-user decisions live outside the mod tree. Never read approvals from
+// downloaded packages or the working directory. No wildcard or directory grants.
+inline bool local_hash(std::string_view relative, std::array<char, 65>& hex) noexcept {
+    try {
+        const bool plugin = relative.starts_with("plugins/") && relative.ends_with(".asi");
+        const bool library = relative.starts_with("scripts/lib/");
+        if (!plugin && !(relative.starts_with("scripts/") && relative.ends_with(".luau"))) return false;
+        const auto leaf = relative.substr(library ? 12 : 8);
+        if (leaf.empty() || leaf.size() > 200 || leaf.front() == '.' || leaf.front() == ' ' ||
+            leaf.find("..") != leaf.npos ||
+            leaf.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-. ") != leaf.npos)
+            return false;
+        std::vector<wchar_t> path(32768);
+        const DWORD n = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+        if (!n || n >= path.size()) return false;
+        const auto root = std::filesystem::path(path.data()).parent_path().native();
+        if (root.size() < 3 || root[1] != L':') return false;
+        const auto key = L"Software\\Grove\\Approvals\\v1\\" + root;
+        const std::wstring value(relative.begin(), relative.end());
+        UCHAR raw[32]{};
+        DWORD length = sizeof(raw);
+        if (RegGetValueW(HKEY_CURRENT_USER, key.c_str(), value.c_str(), RRF_RT_REG_BINARY,
+                         nullptr, raw, &length) != ERROR_SUCCESS || length != sizeof(raw)) return false;
+        constexpr char digits[] = "0123456789abcdef";
+        for (size_t i=0; i<sizeof(raw); ++i) {
+            hex[i*2] = digits[raw[i] >> 4];
+            hex[i*2+1] = digits[raw[i] & 15];
+        }
+        return true;
+    } catch (...) { return false; }
+}
+#endif
+
 #ifdef GROVE_SCRIPT
 // Compare the source bytes handed to the compiler, including on a reload.
 inline bool script_allowed(std::string_view name, std::string_view source) noexcept {
@@ -54,12 +89,21 @@ inline bool script_allowed(std::string_view name, std::string_view source) noexc
 #include "grove_scripts.inc"
     };
     for (const auto& pin : scripts) {
-        if (name == pin.name) {
+        if (name.size() == pin.name.size() && _strnicmp(name.data(),pin.name.data(),name.size()) == 0) {
+            if (name != pin.name) return false;
             Sha256 hash;
             return hash.update(source.data(), source.size()) && hash.matches(pin.sha);
         }
     }
-    return false;
+    try {
+        if (!name.starts_with("@") || name.size() > 206) return false;
+        const std::string relative = "scripts/" + std::string(name.substr(1));
+        if (!relative.ends_with(".luau")) return false;
+        std::array<char,65> approved{};
+        if (!local_hash(relative, approved)) return false;
+        Sha256 hash;
+        return hash.update(source.data(),source.size()) && hash.matches(approved.data());
+    } catch (...) { return false; }
 }
 #else
 // The static offline library is shared with the menu. Bind its policy at
@@ -93,6 +137,23 @@ class CheckedImage {
                 break;
             }
         }
+#ifndef GROVE_ADAPTER
+        std::array<char,65> decision{};
+        if (approved.empty()) {
+            const auto dir = root / L"plugins";
+            if (_wcsicmp(path.parent_path().c_str(),dir.c_str()) != 0) return false;
+            const auto name = path.filename().native();
+            std::string relative = "plugins/";
+            for (wchar_t c : name) {
+                if (c > 127) return false;
+                relative.push_back(static_cast<char>(c));
+            }
+            for (const auto& pin : images)
+                if (_stricmp(relative.c_str(),pin.name.data()) == 0) return false;
+            if (!local_hash(relative,decision)) return false;
+            approved = decision.data();
+        }
+#endif
         if (approved.empty()) return false;
         const auto dir = GetFileAttributesW(path.parent_path().c_str());
         if (dir == INVALID_FILE_ATTRIBUTES || (dir & FILE_ATTRIBUTE_REPARSE_POINT)) return false;

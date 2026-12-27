@@ -9,7 +9,7 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 from harden import ROOT, LOCAL, POLICY, MODS, EVIDENCE, NAMES, location, output, fingerprint, digest
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 NAME = f"Grove-{VERSION}-windows-x64"
 SRC = ROOT / "release"
 
@@ -37,12 +37,12 @@ def compile_setup(work, runtime, host, target, test=False):
     table.write_text("\n".join(source) + "\n}\n")
     csc = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     args = [csc, "/nologo", "/optimize+", "/platform:x64", "/warnaserror+",
-            "/r:System.Windows.Forms.dll", "/out:" + str(target)]
+            "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/out:" + str(target)]
     if test:
         args += ["/target:exe", "/main:Test", SRC / "Test.cs"]
     else:
-        args += ["/target:winexe"]
-    subprocess.run([*args, table, SRC / "Setup.cs"], cwd=work, check=True)
+        args += ["/target:winexe", "/main:Mods" if target.name == "Grove Mods.exe" else "/main:Setup"]
+    subprocess.run([*args, table, SRC / "Setup.cs", SRC / "Mods.cs"], cwd=work, check=True)
 
 
 def main():
@@ -77,6 +77,9 @@ def main():
     setup = work / "Grove Setup.exe"
     compile_setup(work, runtime, host, setup)
     files[setup.name] = setup.read_bytes()
+    manager = work / "Grove Mods.exe"
+    compile_setup(work, runtime, host, manager)
+    files[manager.name] = manager.read_bytes()
     files["README.txt"] = (SRC / "README.txt").read_bytes()
     files["examples/hello.luau"] = (ROOT / "examples/hello.luau").read_bytes()
     files["policy.json"] = POLICY.read_bytes()
@@ -104,7 +107,9 @@ def main():
         require((extracted / path).read_bytes() == data, path)
     test = work / "Test.exe"
     compile_setup(work, runtime, host, test, test=True)
-    subprocess.run([test, work, extracted], check=True, cwd=work)
+    gate = LOCAL / "player/grove_check.exe"
+    require(digest(gate) == build["tools"][gate.name], "Guard changed")
+    subprocess.run([test, work, extracted, gate], check=True, cwd=work)
     # Test.cs intentionally damages the disposable extraction. The ZIP stays pristine.
     with ZipFile(archive) as z:
         for path, data in files.items():
